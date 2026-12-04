@@ -1,0 +1,9 @@
+_target_: src.data.mimicwsensitive_datamodule.MIMICWSENSITIVEDataModule
+data_dir: ${paths.data_dir}
+train_data_path: ${paths.data_dir}/MIMIC/Pleural_Effusion/train_labels.csv.gz
+val_data_path: ${paths.data_dir}/MIMIC/Pleural_Effusion/val_labels.csv.gz
+test_data_path: ${paths.data_dir}/MIMIC/Pleural_Effusion/test_labels.csv.gz
+batch_size: 128 # Needs to be divisible by the number of devices (e.g., if in a distributed setup)
+num_workers: 5
+pin_memory: False
+sensitive_col: "ViewPosition_binary"
