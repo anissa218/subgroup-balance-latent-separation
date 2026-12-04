@@ -372,7 +372,9 @@ def get_slopes_df(filtered_df, metrics, subgroups, max_count=9):
 
     return slopes_df    
 
-def plot_distance_slope(slopes_df,distance_metrics, metric,save_fig=False,save_path = 'final_figs/distances_slope.pdf'):
+def plot_distance_slope(slopes_df,distance_metrics, metric,save_fig=False,save_path = 'final_figs/distances_slope.pdf', p_values=None):
+    # REVISION N01: the legend printed r**2 under the label 'r'; it now shows the signed Pearson r and,
+    # if p_values ({distance_metric: p}) is given, the multiplicity-adjusted p (statistics.ipynb); else the raw p.
     fig, axes = plt.subplots(1, 3, figsize=(18, 6), sharey=True)
 
     for ax, distance_metric in zip(axes, distance_metrics):
@@ -416,7 +418,9 @@ def plot_distance_slope(slopes_df,distance_metrics, metric,save_fig=False,save_p
         conf = tval * s_err * np.sqrt(1/n + (x_fit - np.mean(x))**2 / np.sum((x - np.mean(x))**2))
         
         # plot regression line + CI shading
-        ax.plot(x_fit, y_fit, color='#1f77b4', label=f"r = {r_value**2:.2f}, {p_text}")
+        p_show = p_values[distance_metric] if p_values is not None else p_value  # REVISION N01
+        p_text = "p < 0.001" if p_show < 0.001 else (f"p = {p_show:.3f}" if p_show < 0.1 else f"p = {p_show:.2f}")
+        ax.plot(x_fit, y_fit, color='#1f77b4', label=f"r = {r_value:.2f}, {p_text}".replace("-", "\u2212"))
         ax.fill_between(x_fit, y_fit - conf, y_fit + conf, color='#1f77b4', alpha=0.1)
 
         # axis labels etc.
@@ -434,7 +438,8 @@ def plot_distance_slope(slopes_df,distance_metrics, metric,save_fig=False,save_p
 
     plt.show()
 
-def plot_distance_generalisation(slopes_df,distance_metrics,metric,save_fig=False,save_path='final_figs/distance_loss_generalisation.pdf'):
+def plot_distance_generalisation(slopes_df,distance_metrics,metric,save_fig=False,save_path='final_figs/distance_loss_generalisation.pdf', p_values=None):
+    # REVISION N01: signed Pearson r in the legend (was r**2), adjusted p if p_values is given (see plot_distance_slope).
     fig, axes = plt.subplots(1, 3, figsize=(16, 5), sharey=True)
 
     for ax, distance_metric in zip(axes, distance_metrics):
@@ -470,7 +475,9 @@ def plot_distance_generalisation(slopes_df,distance_metrics,metric,save_fig=Fals
         else:
             p_text = "n.s."  # not significant
 
-        ax.plot(x_fit, y_fit, color='#1f77b4', label=f"r = {r_value**2:.2f}, {p_text}")
+        p_show = p_values[distance_metric] if p_values is not None else p_value  # REVISION N01
+        p_text = "p < 0.001" if p_show < 0.001 else (f"p = {p_show:.3f}" if p_show < 0.1 else f"p = {p_show:.2f}")
+        ax.plot(x_fit, y_fit, color='#1f77b4', label=f"r = {r_value:.2f}, {p_text}".replace("-", "\u2212"))
         ax.fill_between(x_fit, y_fit - conf, y_fit + conf, color='#1f77b4', alpha=0.1)
         
         ax.set_xlabel(f'Latent representation {distance_metric} between 2 subgroups')
