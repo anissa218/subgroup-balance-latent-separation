@@ -1,0 +1,51 @@
+# @package _global_
+
+# CheXpert (Y = Pleural Effusion) pre-training of DenseNet121 (full fine-tuning from ImageNet weights).
+# Mirrors experiment/mimic_pleural_effusion_pretrain.yaml.
+# to execute this experiment run:
+# python src/train.py experiment=chexpert_pleural_effusion_pretrain
+
+defaults:
+  - override /data: chexpert
+  - override /model: chexpert
+  - override /callbacks: default
+  - override /trainer: default
+
+tags: ["chexpert"]
+
+seed: 42
+
+trainer:
+  min_epochs: 1
+  max_epochs: 6
+  gradient_clip_val: 0.5
+
+# lr / weight_decay / batch_size / max_epochs reused from experiment/mimic_pleural_effusion_pretrain.yaml
+model:
+  optimizer:
+    lr: 0.000158
+    weight_decay: 0.000775
+  compile: false
+  loss_weight_class_0: 1.0
+
+data:
+  batch_size: 64
+  train_data_path: ${paths.root_dir}/data/CHEXPERT/Pleural_Effusion/train_labels_pretrain.csv
+  val_data_path: ${paths.root_dir}/data/CHEXPERT/Pleural_Effusion/val_labels_pretrain.csv
+  test_data_path: ${paths.root_dir}/data/CHEXPERT/Pleural_Effusion/test_labels.csv
+
+callbacks:
+  model_checkpoint:
+    monitor: "val/bal_acc"
+    mode: "max"
+
+  early_stopping:
+    monitor: "val/bal_acc"
+    mode: "max"
+
+logger:
+  wandb:
+    tags: ${tags}
+    group: "chexpert"
+  aim:
+    experiment: "chexpert"
