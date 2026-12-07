@@ -616,6 +616,9 @@ def load_tidy_runs(table: str, attributes=None, tidy_dir: Optional[str] = None,
         if m != "loss":
             out[f"{m}_mean"] = w[(m, "all")] if (m, "all") in w.columns else np.nan
     all_runs_df = out.reset_index().sort_values(["subgroup", "proportion", *rep_cols]).reset_index(drop=True)
+    if attributes is not None:  # keep the order of `attributes`, as get_summary_df did (the plots' x order follows it)
+        rank = {a: i for i, a in enumerate(dict.fromkeys(attributes))}
+        all_runs_df = all_runs_df.sort_values("subgroup", key=lambda s: s.map(rank), kind="stable").reset_index(drop=True)
     all_runs_df["run_id"] = all_runs_df.groupby(["subgroup", "proportion"]).cumcount()
     summary_df = all_runs_df.groupby("experiment").agg({
         "balanced_acc_group_0": ["mean", "std"], "balanced_acc_group_1": ["mean", "std"],
