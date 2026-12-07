@@ -1,0 +1,8 @@
+_target_: src.data.fmmimic_datamodule.FMMIMICDataModule
+data_dir: ${paths.data_dir}
+train_data_path: ${paths.data_dir}/MIMICFM/train_labels.csv
+val_data_path: ${paths.data_dir}/MIMICFM/val_labels.csv
+test_data_path: ${paths.data_dir}/MIMICFM/unfiltered_test_labels.csv
+batch_size: 256 # Needs to be divisible by the number of devices (e.g., if in a distributed setup)
+num_workers: 5
+pin_memory: False

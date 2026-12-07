@@ -1,0 +1,9 @@
+_target_: src.data.chexpert_datamodule.CheXpertDataModule
+data_dir: ${paths.data_dir}
+train_data_path: ${paths.data_dir}/CHEXPERT/Pleural_Effusion/train_labels_pretrain.csv
+val_data_path: ${paths.data_dir}/CHEXPERT/Pleural_Effusion/val_labels_pretrain.csv
+test_data_path: ${paths.data_dir}/CHEXPERT/Pleural_Effusion/test_labels.csv
+batch_size: 64 # Needs to be divisible by the number of devices (e.g., if in a distributed setup)
+num_workers: 8
+pin_memory: False
+cache_path: null  # null = read the JPEGs; or ${paths.data_dir}/CHEXPERT/cache/chexpert_256_uint8.npy = packed images, bit-identical (scripts/chexpert_pack_cache.py, scripts/chexpert_check_cache.py)
