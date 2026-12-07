@@ -6,7 +6,8 @@ from torchvision import transforms
 from tqdm import tqdm
 
 # Base output folder
-OUTPUT_BASE = "/well/papiez/users/hri611/python/data-centric-bias/data/HAM10000/images"
+# REVISION N17: absolute path replaced by a relative path / placeholder (anonymity)
+OUTPUT_BASE = "data/HAM10000/images"
 
 # Transformation: resize to 256x256 and convert to float tensor
 transform = transforms.Compose([
@@ -16,7 +17,8 @@ transform = transforms.Compose([
 ])
 
 # Read metadata CSV
-df_path = "/well/papiez/users/hri611/python/data-centric-bias/data/HAM10000/processed_metadata.csv"
+# REVISION N17: absolute path replaced by a relative path / placeholder (anonymity)
+df_path = "data/HAM10000/processed_metadata.csv"
 df = pd.read_csv(df_path)
 
 new_paths = []

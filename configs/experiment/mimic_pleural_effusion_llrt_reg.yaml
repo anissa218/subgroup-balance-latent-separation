@@ -52,4 +52,4 @@ logger:
   aim:
     experiment: "mimic"
 
-ckpt_path: '/gpfs3/well/papiez/users/hri611/python/data-centric-bias/logs/test_reg/runs/2025-11-25_10-01-08-080099/checkpoints/epoch_008.ckpt'
+ckpt_path: '${paths.log_dir}test_reg/runs/2025-11-25_10-01-08-080099/checkpoints/epoch_008.ckpt'  # REVISION N17: absolute path replaced (anonymity)

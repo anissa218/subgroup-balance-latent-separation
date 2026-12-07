@@ -25,11 +25,14 @@ print("loaded model")
 # Walk over CSVs
 # -------------------------
 csv_files = glob.glob(
-    "/well/papiez/users/hri611/python/data-centric-bias/data/MIMICFM/**/*.csv",
+    # REVISION N17: absolute path replaced by a relative path / placeholder (anonymity)
+    "data/MIMICFM/**/*.csv",
     recursive=True,
 )
-PREFIX = "/gpfs3/well/papiez/shared/mimic-cxr-jpg/physionet.org/files/mimic-cxr-jpg/2.0.0/files/"
-OUTPUT_BASE = "/well/papiez/users/hri611/python/data-centric-bias/data/MIMIC"
+# REVISION N17: absolute path replaced by a relative path / placeholder (anonymity)
+PREFIX = "path/to/mimic-cxr-jpg/physionet.org/files/mimic-cxr-jpg/2.0.0/files/"
+# REVISION N17: absolute path replaced by a relative path / placeholder (anonymity)
+OUTPUT_BASE = "data/MIMIC"
 
 BATCH_SIZE = 32
 

@@ -5,8 +5,10 @@ from PIL import Image
 from torchvision import transforms
 from tqdm import tqdm
 
-OUTPUT_BASE = "/well/papiez/users/hri611/python/data-centric-bias/data/MIMIC"
-PREFIX = "/gpfs3/well/papiez/shared/mimic-cxr-jpg/physionet.org/files/mimic-cxr-jpg/2.0.0/files/" # old path you will replace
+# REVISION N17: absolute path replaced by a relative path / placeholder (anonymity)
+OUTPUT_BASE = "data/MIMIC"
+# REVISION N17: absolute path replaced by a relative path / placeholder (anonymity)
+PREFIX = "path/to/mimic-cxr-jpg/physionet.org/files/mimic-cxr-jpg/2.0.0/files/" # old path you will replace
 
 os.makedirs(OUTPUT_BASE, exist_ok=True)
 

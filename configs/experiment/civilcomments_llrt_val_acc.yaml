@@ -57,4 +57,4 @@ logger:
   aim:
     experiment: "ham"
 
-ckpt_path: '/gpfs3/well/papiez/users/hri611/python/data-centric-bias/logs/alloc_baseline_pretrain/runs/2025-09-12_17-38-02-257500/checkpoints/epoch_004.ckpt'
+ckpt_path: '${paths.log_dir}alloc_baseline_pretrain/runs/2025-09-12_17-38-02-257500/checkpoints/epoch_004.ckpt'  # REVISION N17: absolute path replaced (anonymity)

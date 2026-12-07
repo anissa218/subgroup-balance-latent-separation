@@ -10,7 +10,7 @@ wandb:
   project: "data-centric-bias"
   log_model: False # upload lightning ckpts
   prefix: "" # a string to put at the beginning of metric keys
-  entity: "anissa218" # set to name of your wandb team
+  entity: null # set to name of your wandb team  # REVISION N17: username removed (anonymity)
   group: ""
   tags: []
   job_type: ""
