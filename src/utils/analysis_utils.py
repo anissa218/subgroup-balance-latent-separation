@@ -496,7 +496,8 @@ def plot_distance_generalisation(slopes_df,distance_metrics,metric,save_fig=Fals
     plt.show()
 
 
-def plot_metric_bars(summary_perf_df, metric, proportions=[0, 50, 100],ylim=[0,1.0],save_fig=False,save_path='final_figs/allocation_gains.pdf'):
+def plot_metric_bars(summary_perf_df, metric, proportions=[0, 50, 100],ylim=[0,1.0],save_fig=False,save_path='final_figs/allocation_gains.pdf',
+                     color_step=1):  # REVISION N24: color_step=2 gives the paper's FM bar colours (as fm_analysis.ipynb)
     """
     Bar plot of mean performance at proportions 0, 50, 100 for each subgroup,
     with error bars showing std.
@@ -521,7 +522,7 @@ def plot_metric_bars(summary_perf_df, metric, proportions=[0, 50, 100],ylim=[0,1
             yerr=stds, capsize=5,
             label=f"{prop}%",
             alpha=1,
-            color=palette[i]
+            color=palette[color_step * i]  # REVISION N24
         )
 
     if metric=='balanced_acc':
