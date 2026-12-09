@@ -733,7 +733,59 @@ def get_extreme_slopes_df(all_runs_df: pd.DataFrame, metrics, subgroups=None,
     return out
 
 
-_DIST_NAMES = {"TV": "TVD", "FD": "FID", "WD": "WD", "MMD": "MMD"}
+# REVISION N31: error bars as in the paper (pooled-regression stderr / sqrt(n_runs))
+PAPER_ERR_DIV = 9  # analysis_utils.get_slopes_df divided by sqrt(max_count) with max_count = 9 in every regime
+
+
+def pooled_slope_errorbars(runs: pd.DataFrame, metric: str = "loss", rep_cols=("pretrain_seed", "split_seed"),
+                           alpha_ranges=((0.0, 1.0),), n_div: int = PAPER_ERR_DIV) -> pd.DataFrame:
+    """y error bars of the original submission (analysis_utils.get_slopes_df), computed on the given run set.
+
+    For each attribute and group: ONE least-squares fit of the per-run metric on the group's own allocation
+    (group 1: alpha; group 0: 1 - alpha, what get_slopes_df's reversed group-0 values amount to on a complete
+    allocation grid), pooled over all runs (every replicate x allocation); bar = stderr of that slope / sqrt(n_div).
+    The paper used n_div = 9 in every regime (also for the 3-replicate from-scratch runs). The attribute-level bar
+    (attribute slope = mean of the two group slopes, Fig 4 / Fig 8 / distance scatters) is the mean of the two group
+    bars, as in the paper. With several alpha_ranges (extreme allocations: ((0, .1), (.9, 1))) the fits are done
+    per range and the bars averaged, as the plotted slope is the mean of the per-range slopes.
+
+    runs: tidy runs table (long, one row per run x eval_group) or all_runs_df from load_tidy_runs.
+    Returns one row per attribute ('subgroup', without '_binary'): n_runs, n_replicates, the pooled slopes
+    <metric>_pooled_slope_group_0/1 (for checking), <metric>_slope_group_0_err, <metric>_slope_group_1_err and
+    <metric>_slope_err."""
+    if "eval_group" in runs.columns:  # long tidy runs
+        r = runs[runs["eval_group"].astype(str).isin(["0", "1"])].copy()
+        r["eval_group"] = "g" + r["eval_group"].astype(str)
+        for c in rep_cols:  # scratch / FM tables have no checkpoint id: keep those rows in the pivot
+            r[c] = r[c].astype(object).where(r[c].notna(), "")
+        w = r.pivot_table(index=["attribute", "alpha", *rep_cols], columns="eval_group", values=metric,
+                          aggfunc="first")
+        w.columns = [f"{metric}_{g}" for g in w.columns]
+        w = w.reset_index()
+    else:  # all_runs_df layout
+        w = _all_runs_wide(runs, (metric,), rep_cols)
+    w["alpha"] = w["alpha"].astype(float)
+    rows = []
+    for attr, g in w.groupby("attribute", sort=False):
+        row = {"subgroup": _short(attr), "n_runs": len(g),
+               "n_replicates": g[list(rep_cols)].astype(str).drop_duplicates().shape[0]}
+        fits = {0: [], 1: []}
+        for lo, hi in alpha_ranges:
+            s = g[(g["alpha"] >= lo - 1e-9) & (g["alpha"] <= hi + 1e-9)]
+            a = s["alpha"].to_numpy()
+            for k, x in ((0, 1 - a), (1, a)):
+                y = s[f"{metric}_g{k}"].to_numpy(float)
+                ok = np.isfinite(y)
+                fits[k].append(stats.linregress(x[ok], y[ok]))
+        for k in (0, 1):
+            row[f"{metric}_pooled_slope_group_{k}"] = np.mean([f.slope for f in fits[k]])
+            row[f"{metric}_slope_group_{k}_err"] = np.mean([f.stderr for f in fits[k]]) / np.sqrt(n_div)
+        row[f"{metric}_slope_err"] = (row[f"{metric}_slope_group_0_err"] + row[f"{metric}_slope_group_1_err"]) / 2
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+_DIST_NAMES ={"TV": "TVD", "FD": "FID", "WD": "WD", "MMD": "MMD"}
 
 
 def load_tidy_distances(table: str, metrics=("TV", "WD", "FD"), tidy_dir: Optional[str] = None,
@@ -786,8 +838,8 @@ def load_tests(path: Optional[str] = None) -> pd.DataFrame:
 
 def adjusted_p(tests: pd.DataFrame, setting: str, x: str = "TV", y: str = "loss_slope",
                attr_set: Optional[str] = None) -> float:
-    """Adjusted p of one test: Holm within the primary family, Benjamini-Hochberg within the other
-    families. attr_set: None = the set used in the figures (MIMIC DenseNet without PatientOrientation)."""
+    """Adjusted p of one test: Benjamini-Hochberg within each family, the primary family included (REVISION N30;
+    the column 'p_adj' of tests.csv). attr_set: None = the set used in the figures (MIMIC DenseNet without PatientOrientation)."""
     q = tests[(tests["setting"] == setting) & (tests["x"] == x) & (tests["y"] == y)]
     if attr_set is not None:
         q = q[q["attr_set"] == attr_set]

@@ -382,7 +382,10 @@ def plot_distance_slope(slopes_df,distance_metrics, metric,save_fig=False,save_p
         xerr = slopes_df[f'{distance_metric}_g0_vs_g1_std'].values
 
         y = slopes_df[f'{metric}_slope_mean'].values
-        yerr = slopes_df[f'{metric}_slope_std'].values
+        # REVISION N31: error bars as in the paper (pooled-regression stderr / sqrt(n_runs)) when the caller added
+        # them (stats_utils.pooled_slope_errorbars, column <metric>_slope_err); else the *_std column as before
+        err_col = f'{metric}_slope_err' if f'{metric}_slope_err' in slopes_df.columns else f'{metric}_slope_std'
+        yerr = slopes_df[err_col].values
 
         # scatter with error bars
         ax.errorbar(
