@@ -178,7 +178,7 @@ MNIST_ATTRS = ["S", "A", "Random_binary"]
 
 _MIMIC_TEST = "data/MIMIC/Pleural_Effusion/test_labels.csv.gz"
 
-# Filled in / checked against the run index in final_notebooks_v2/00_build_tidy_tables.ipynb.
+# Filled in / checked against the run index (python -m src.utils.tidy_utils index).
 SETTINGS: dict[str, Setting] = {}
 
 

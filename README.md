@@ -216,8 +216,24 @@ Main analyses and paper figures are reproduced in the notebooks in `final_notebo
 | `fm_analysis.ipynb` | Foundation model experiments (CheXagent and RAD-DINO-MAIRA-2) |
 | `alternative_explanations.ipynb` | Alternative explanations (pre-training prevalence, base-model performance, class imbalance), separately and controlled jointly |
 | `regularisation_analysis.ipynb` | TV-regularisation experiment, including the accuracy-matched unregularised controls |
+| `statistics.ipynb` | All correlation tests: Pearson r, block-permutation and BH-adjusted p-values, 95% CIs, meta-analysis |
+| `siglip_peft_analysis.ipynb` | SigLIP parameter-efficient fine-tuning experiments |
 
 CheXpert results (last-layer fine-tuning, full fine-tuning, from scratch) are in new CheXpert sections of `pretrained_distances.ipynb` and `finetuned_alloc_sensitivity.ipynb`.
+
+### Analysis inputs
+
+The notebooks use one run per pre-training checkpoint and data split, read from tidy tables in `processed_results/tidy/`. These are built from the run folders in `logs/` (not included):
+
+```bash
+python -m src.utils.tidy_utils index        # index of all run folders
+python -m src.utils.tidy_utils runs         # per-run results tables
+python src/utils/tidy_distances.py all      # subgroup distances of the pre-trained models
+python src/utils/alloc_distances.py         # distances across allocations under full fine-tuning
+python src/utils/reg_distances.py           # distances of the regularisation-experiment models
+```
+
+Run `statistics.ipynb` next: it writes the tests to `processed_results/stats/`, and the other notebooks read the adjusted p-values shown in figure legends from there.
 
 ---
 
