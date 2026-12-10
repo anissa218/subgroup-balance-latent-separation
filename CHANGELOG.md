@@ -31,4 +31,4 @@
   - Extreme-allocation slopes use each group's own 0–10 % and 90–100 % allocations (only 0–10 % was used).
   - Full fine-tuning: learning rates in the analysis set-up (MIMIC, CivilComments) corrected, and HAM10000 now uses the pre-trained distances (it used the from-scratch ones).
   - CivilComments last-layer fine-tuning uses the same run family in figures and tables.
-- Absolute paths and user names removed from configs, data-processing scripts and notebook outputs.
+- Absolute paths and user names removed from configs and data-processing scripts; notebook outputs cleared.
